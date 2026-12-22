@@ -15,6 +15,7 @@
   O         инвертировать направление всех осей ($3=0 <-> $3=15)
   B         режим стенда без концевиков ($20=0, $21=0, $22=0)
   M         записать все настройки в Mega (apply_machine)
+  T         тест X: 5 мм вперед, пауза 1 с, 5 мм назад
   , / .     шаг / 2    и   шаг * 2
   - / =     подача / 2 и   подача * 2
   1 / 2     режим шага / режим удержания
@@ -166,6 +167,17 @@ def run_keyboard(cnc: GrblCore) -> None:
                 print("Параметры станка записаны в Mega (apply_machine)")
             except Exception as exc:
                 print(f"Ошибка apply_machine: {exc}")
+        elif char == "t":
+            print("Тест оси X: шаг 5 мм вперед, пауза 1 с, шаг 5 мм назад...")
+            def _run_test():
+                try:
+                    cnc.jog_step("X", +1)
+                    time.sleep(1.0)
+                    cnc.jog_step("X", -1)
+                    print("Тест завершен.")
+                except Exception as exc:
+                    print(f"Ошибка теста: {exc}")
+            threading.Thread(target=_run_test, daemon=True).start()
         elif char == ",":
             cnc.scale_steps(0.5)
             show()
@@ -217,7 +229,7 @@ def run_keyboard(cnc: GrblCore) -> None:
         return None
 
     show()
-    print("Esc — выход, пробел — стоп, U — разблокировать, I — инфо, O — инверсия $3, B — bench_mode, M — apply_machine, P — помпа")
+    print("Esc — выход, пробел — стоп, U — разблокировать, I — инфо, O — инверсия $3, T — тест X+/-5мм, B — bench_mode, M — apply_machine, P — помпа")
     with keyboard.Listener(on_press=on_press, on_release=on_release) as listener:
         listener.join()
 
@@ -250,7 +262,7 @@ def _ask_multiplier(prompt: str, default: float) -> float:
 def main() -> None:
     from grbl_core.machine_config import BAUD, PORT
 
-    parser = argparse.ArgumentParser(description="ручной пульт GRBL")
+    parser = argparse.ArgumentParser(description="ручной пульт PiBot FluidNC / GRBL")
     parser.add_argument("--port", default=PORT)
     parser.add_argument("--baud", type=int, default=BAUD)
     parser.add_argument("--simulate", action="store_true")
@@ -283,9 +295,9 @@ def main() -> None:
 
     try:
         cnc.apply_machine()
-        print("Настройки станка записаны в Mega ($0, $3, bench_mode $20=0/$21=0/$22=0, шаги, скорости)")
+        print(f"Параметры применены ({cnc.firmware_kind}, {cnc.board}). Осторожно: вертикальная ось Y — хрупкий захват!")
     except Exception as exc:
-        print(f"Предупреждение: не удалось записать настройки в Mega: {exc}")
+        print(f"Предупреждение: не удалось применить настройки: {exc}")
 
     # Базовые значения из конфига, умноженные на множители
     cnc.set_step("X", 5  * step_k)

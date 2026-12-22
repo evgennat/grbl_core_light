@@ -1,8 +1,9 @@
-"""Профиль осей и цифры из даташита DM542 (Elsor).
+"""Профиль осей, распиновки плат (PiBot V4.96 Pro / Mega) и даташит DM542.
 
-Ток и микрошаг задаются DIP-переключателями на самом драйвере.
-Прошивка видит только импульсы STEP/DIR, поэтому ядро может менять
-шаг, подачу, ускорение и длительность импульса, но не амперы.
+Ток и микрошаг задаются DIP-переключателями на самом драйвере DM542.
+Прошивка (FluidNC или grbl-Mega-5X) видит только импульсы STEP/DIR,
+поэтому ядро может менять шаг, подачу, ускорение и длительность импульса,
+но не амперы.
 """
 
 from __future__ import annotations
@@ -44,7 +45,7 @@ DM542_MICROSTEP = (
 )
 
 # Даташит: импульс ≥ 2.5 мкс, пауза ≥ 2.5 мкс → 200 кГц.
-# DIR должен установиться минимум за 5 мкс до PUL — это делает GRBL сам.
+# DIR должен установиться минимум за 5 мкс до PUL — это делает прошивка.
 DM542_MIN_PULSE_US = 2.5
 DM542_RECOMMENDED_PULSE_US = 10
 DM542_MAX_STEP_HZ = 200_000
@@ -52,7 +53,28 @@ DM542_SUPPLY_V = (20, 45)  # рабочий совет; абсолютный п�
 
 AXIS_ORDER = ("X", "Y", "Z", "A", "B", "C")
 
-# grbl-Mega-5X, cpu_map RAMPS, без щита — те же пины Mega.
+# PiBot FluidNC ESP32 GRBL CNC V4.96 Pro (семейство 6x FluidNC с шиной I2SO).
+# ВАЖНО: перед включением питания проверьте перемычки логического уровня (3.3V / 5V)
+# и маркировку клемм на вашей ревизии платы PiBot V4.96 Pro!
+PIBOT_V496_PRO_BUS = {
+    "i2so": {"bck_pin": "gpio.22", "data_pin": "gpio.21", "ws_pin": "gpio.17"},
+    "spi": {"miso_pin": "gpio.19", "mosi_pin": "gpio.23", "sck_pin": "gpio.18"},
+    "sdcard": {"cs_pin": "gpio.5"},
+    "i2c": {"sda_pin": "gpio.27", "scl_pin": "gpio.25"},
+    "probe_pin": "gpio.36",
+    "digital_outputs": {0: "gpio.26", 1: "gpio.12"},
+}
+
+PIBOT_V496_PRO_PINS = {
+    "X": {"step": "I2SO.2", "dir": "I2SO.1", "enable": "I2SO.0", "limit_neg": "gpio.33", "limit_pos": "NO_PIN"},
+    "Y": {"step": "I2SO.5", "dir": "I2SO.4", "enable": "I2SO.7", "limit_neg": "NO_PIN", "limit_pos": "gpio.32"},
+    "Z": {"step": "I2SO.10", "dir": "I2SO.9", "enable": "I2SO.8", "limit_neg": "gpio.34", "limit_pos": "NO_PIN"},
+    "A": {"step": "I2SO.13", "dir": "I2SO.12", "enable": "I2SO.15", "limit_neg": "gpio.35", "limit_pos": "NO_PIN"},
+    "B": {"step": "I2SO.18", "dir": "I2SO.17", "enable": "I2SO.16", "limit_neg": "gpio.39", "limit_pos": "NO_PIN"},
+    "C": {"step": "I2SO.21", "dir": "I2SO.20", "enable": "I2SO.23", "limit_neg": "NO_PIN", "limit_pos": "NO_PIN"},
+}
+
+# Legacy: grbl-Mega-5X, cpu_map RAMPS (сохранено для обратной совместимости с веткой fork).
 MEGA_PINS = {
     "X": {"step": "A0", "dir": "A1", "enable": "D38"},
     "Y": {"step": "A6", "dir": "A7", "enable": "A2"},
@@ -134,7 +156,7 @@ def exceeds_dm542(steps_per_unit: float, units_per_min: float) -> bool:
 
 @dataclass
 class Axis:
-    """Живые параметры оси. Меняются на лету, jog читает их в момент отправки."""
+    """Живые параметры оси. Меняются на лету, jog и CV читают их в момент отправки."""
 
     name: str
     unit: str = "mm"
@@ -146,6 +168,16 @@ class Axis:
     max_travel: float = 0.0
     min_pos: float = 0.0
     steps_per_unit: float = 0.0
+    fragile: bool = False
+    safe_margin: float = 0.0
+    test_distance: float = 2.0
+    test_feed: float = 300.0
+    homing_dir: int = -1
+    homing_cycle: int = 0
+    homing_seek_feed: float = 600.0
+    homing_feed: float = 150.0
+    pulloff_mm: float = 2.0
+    invert: bool = False
     extras: dict = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -161,9 +193,29 @@ class Axis:
             raise ValueError("подача должна быть > 0")
         if self.continuous_window <= 0:
             raise ValueError("окно непрерывного хода должно быть > 0")
+        if self.safe_margin < 0:
+            raise ValueError("safe_margin не может быть < 0")
+        if self.test_distance < 0:
+            raise ValueError("test_distance не может быть < 0")
+        if self.test_feed <= 0:
+            raise ValueError("test_feed должен быть > 0")
 
-    def clamped_feed(self) -> float:
-        return min(self.feed, self.max_feed)
+    def clamped_feed(self, feed: float | None = None) -> float:
+        target = self.feed if feed is None else float(feed)
+        return min(max(target, 1.0), self.max_feed)
+
+    def has_limits(self) -> bool:
+        """Есть ли осмысленные границы движения [min_pos, max_travel]."""
+        return self.max_travel > self.min_pos
+
+    def safe_bounds(self) -> tuple[float, float] | None:
+        if not self.has_limits():
+            return None
+        low = self.min_pos + self.safe_margin
+        high = self.max_travel - self.safe_margin
+        if low > high:
+            return self.min_pos, self.max_travel
+        return low, high
 
 
 def default_axes() -> list[Axis]:
@@ -185,6 +237,16 @@ def default_axes() -> list[Axis]:
                 max_travel=float(row["max_travel"]),
                 min_pos=float(row["min_pos"]),
                 steps_per_unit=steps_per_unit(name),
+                fragile=bool(row.get("fragile", False)),
+                safe_margin=float(row.get("safe_margin", 0.0)),
+                test_distance=float(row.get("test_distance", 2.0)),
+                test_feed=float(row.get("test_feed", min(300.0, float(row["feed"])))),
+                homing_dir=int(row.get("homing_dir", -1)),
+                homing_cycle=int(row.get("homing_cycle", 0)),
+                homing_seek_feed=float(row.get("homing_seek_feed", 600.0)),
+                homing_feed=float(row.get("homing_feed", 150.0)),
+                pulloff_mm=float(row.get("pulloff_mm", 2.0)),
+                invert=bool(row.get("invert", False)),
             )
         )
     return built

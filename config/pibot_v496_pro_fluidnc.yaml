@@ -1,0 +1,159 @@
+# Автосгенерированный шаблон FluidNC для PiBot V4.96 Pro
+# ВНИМАНИЕ: перед подачей питания проверьте перемычки логического уровня
+# (3.3V / 5V) и распиновку I2SO/GPIO на вашей ревизии платы PiBot V4.96 Pro!
+# Для DM542 (общий катод): PUL- и DIR- на GND, PUL+ и DIR+ на сигналы,
+# клеммы ENA+/ENA- оставить пустыми (или проверить полярность disable_pin).
+
+board: "PiBot V4.96 Pro"
+name: "PiBot-V4.96-Pro-CV-CNC"
+
+stepping:
+  engine: I2S_STATIC
+  idle_ms: 255
+  pulse_us: 10
+  dir_delay_us: 5
+  disable_delay_us: 0
+
+i2so:
+  bck_pin: gpio.22
+  data_pin: gpio.21
+  ws_pin: gpio.17
+
+spi:
+  miso_pin: gpio.19
+  mosi_pin: gpio.23
+  sck_pin: gpio.18
+
+sdcard:
+  cs_pin: gpio.5
+
+axes:
+  shared_stepper_disable_pin: NO_PIN
+
+  x:
+    steps_per_mm: 320.0000
+    max_rate_mm_per_min: 3000.0
+    acceleration_mm_per_sec2: 200.0
+    max_travel_mm: 200.000
+    soft_limits: false
+    homing:
+      cycle: 2
+      allow_single_axis: true
+      positive_direction: false
+      mpos_mm: 0.000
+      feed_mm_per_min: 200.0
+      seek_mm_per_min: 1000.0
+      settle_ms: 500
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+    motor0:
+      limit_neg_pin: gpio.33:low
+      limit_pos_pin: NO_PIN
+      limit_all_pin: NO_PIN
+      hard_limits: false
+      pulloff_mm: 2.000
+      standard_stepper:
+        step_pin: I2SO.2
+        direction_pin: I2SO.1
+        disable_pin: I2SO.0
+
+  y: # ВНИМАНИЕ: вертикальная хрупкая ось (вакуумный захват)
+    steps_per_mm: 320.0000
+    max_rate_mm_per_min: 3000.0
+    acceleration_mm_per_sec2: 120.0
+    max_travel_mm: 200.000
+    soft_limits: false
+    homing:
+      cycle: 1
+      allow_single_axis: true
+      positive_direction: true
+      mpos_mm: 0.000
+      feed_mm_per_min: 80.0
+      seek_mm_per_min: 300.0
+      settle_ms: 500
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+    motor0:
+      limit_neg_pin: NO_PIN
+      limit_pos_pin: gpio.32:low
+      limit_all_pin: NO_PIN
+      hard_limits: false
+      pulloff_mm: 2.000
+      standard_stepper:
+        step_pin: I2SO.5
+        direction_pin: I2SO.4
+        disable_pin: I2SO.7
+
+  z:
+    steps_per_mm: 320.0000
+    max_rate_mm_per_min: 1500.0
+    acceleration_mm_per_sec2: 80.0
+    max_travel_mm: 200.000
+    soft_limits: false
+    homing:
+      cycle: 2
+      allow_single_axis: true
+      positive_direction: false
+      mpos_mm: 0.000
+      feed_mm_per_min: 150.0
+      seek_mm_per_min: 800.0
+      settle_ms: 500
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+    motor0:
+      limit_neg_pin: gpio.34:low
+      limit_pos_pin: NO_PIN
+      limit_all_pin: NO_PIN
+      hard_limits: false
+      pulloff_mm: 2.000
+      standard_stepper:
+        step_pin: I2SO.10
+        direction_pin: I2SO.9
+        disable_pin: I2SO.8
+
+  a:
+    steps_per_mm: 4.4444
+    max_rate_mm_per_min: 2000.0
+    acceleration_mm_per_sec2: 100.0
+    max_travel_mm: 200.000
+    soft_limits: false
+    homing:
+      cycle: 0
+      allow_single_axis: true
+      positive_direction: false
+      mpos_mm: 0.000
+      feed_mm_per_min: 150.0
+      seek_mm_per_min: 600.0
+      settle_ms: 500
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+    motor0:
+      limit_neg_pin: gpio.35:low
+      limit_pos_pin: NO_PIN
+      limit_all_pin: NO_PIN
+      hard_limits: false
+      pulloff_mm: 2.000
+      standard_stepper:
+        step_pin: I2SO.13
+        direction_pin: I2SO.12
+        disable_pin: I2SO.15
+
+probe:
+  pin: gpio.36:low
+  check_mode_start: true
+  hard_stop: false
+
+user_outputs:
+  digital0_pin: gpio.26
+  digital1_pin: gpio.12
+
+control:
+  safety_door_pin: NO_PIN
+  reset_pin: NO_PIN
+  feed_hold_pin: NO_PIN
+  cycle_start_pin: NO_PIN
+
+start:
+  must_home: false
+  deactivate_parking: false
+  check_limits: true

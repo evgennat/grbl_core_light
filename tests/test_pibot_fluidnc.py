@@ -41,13 +41,16 @@ class FluidNcProtocolTest(unittest.TestCase):
             self.assertIn("engine: I2S_STREAM", text)
             self.assertIn("bck_pin: gpio.22", text)
             self.assertIn("steps_per_mm: 320.0000", text)
-            self.assertIn("limit_neg_pin: gpio.35:low", text)  # Z на реальной плате = gpio.35
+            self.assertIn("limit_pos_pin: gpio.35:low", text)  # Y (хрупкая вертикаль) = Motor 3 / gpio.35
+            self.assertIn("limit_neg_pin: gpio.32:low", text)  # Z (стол) = Motor 2 / gpio.32
             self.assertIn("limit_neg_pin: gpio.34:low", text)  # A на реальной плате = gpio.34
             self.assertIn("pin: gpio.2:low:pu", text)          # probe на реальной плате = gpio.2
             self.assertIn("digital0_pin: gpio.26", text)       # бортовое реле JQC-3FF
             self.assertIn("cycle: 1", text)                    # Y паркуется первой
             self.assertIn("хрупкая ось", text.lower())
             self.assertIn("step_pin: I2SO.2", text)
+            self.assertIn("step_pin: I2SO.10", text)           # Y -> Motor 3
+            self.assertIn("step_pin: I2SO.5", text)            # Z -> Motor 2
 
 
 class LimitsAndPositionTest(unittest.TestCase):

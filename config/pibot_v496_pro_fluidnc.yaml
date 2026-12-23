@@ -94,14 +94,14 @@ axes:
       feed_scaler: 1.100
     motor0:
       limit_neg_pin: NO_PIN
-      limit_pos_pin: gpio.32:low
+      limit_pos_pin: gpio.35:low
       limit_all_pin: NO_PIN
       hard_limits: false
       pulloff_mm: 2.000
       standard_stepper:
-        step_pin: I2SO.5
-        direction_pin: I2SO.4
-        disable_pin: I2SO.7
+        step_pin: I2SO.10
+        direction_pin: I2SO.9
+        disable_pin: I2SO.8
 
   z:
     steps_per_mm: 320.0000
@@ -120,15 +120,15 @@ axes:
       seek_scaler: 1.100
       feed_scaler: 1.100
     motor0:
-      limit_neg_pin: gpio.35:low
+      limit_neg_pin: gpio.32:low
       limit_pos_pin: NO_PIN
       limit_all_pin: NO_PIN
       hard_limits: false
       pulloff_mm: 2.000
       standard_stepper:
-        step_pin: I2SO.10
-        direction_pin: I2SO.9
-        disable_pin: I2SO.8
+        step_pin: I2SO.5
+        direction_pin: I2SO.4
+        disable_pin: I2SO.7
 
   a:
     steps_per_mm: 4.4444

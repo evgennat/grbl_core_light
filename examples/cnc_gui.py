@@ -62,7 +62,8 @@ class CncGuiApp:
     ):
         self.root = root
         self.root.title(f"Пульт {BOARD} (FluidNC) — GrblCore")
-        self.root.minsize(780, 620)
+        self.root.geometry("980x680")
+        self.root.minsize(940, 650)
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
 
         self.cnc: GrblCore | None = None
@@ -103,7 +104,14 @@ class CncGuiApp:
         conn = ttk.LabelFrame(self.root, text="Подключение")
         conn.pack(fill="x", **pad)
         ttk.Label(conn, text="Порт:").grid(row=0, column=0, padx=4, pady=4, sticky="w")
-        ttk.Entry(conn, textvariable=self.var_port, width=16).grid(row=0, column=1, padx=4, pady=4)
+        try:
+            import serial.tools.list_ports as _lp
+            detected_ports = [p.device for p in _lp.comports()]
+        except Exception:
+            detected_ports = []
+        port_values = list(dict.fromkeys([self.var_port.get(), *detected_ports]))
+        self.cmb_port = ttk.Combobox(conn, textvariable=self.var_port, values=port_values, width=16)
+        self.cmb_port.grid(row=0, column=1, padx=4, pady=4)
         ttk.Label(conn, text="Бод:").grid(row=0, column=2, padx=4, pady=4)
         ttk.Entry(conn, textvariable=self.var_baud, width=8).grid(row=0, column=3, padx=4, pady=4)
         ttk.Combobox(conn, textvariable=self.var_controller, values=("fluidnc", "grbl"), width=9, state="readonly").grid(row=0, column=4, padx=4, pady=4)
@@ -164,24 +172,24 @@ class CncGuiApp:
 
         # X (← / →) и Z (↑ / ↓)
         xz = ttk.Frame(arrows)
-        xz.grid(row=0, column=0, padx=10, pady=8)
-        ttk.Label(xz, text="X / Z (горизонталь и подача)", font=("Segoe UI", 9, "bold")).grid(row=0, column=0, columnspan=3, pady=(0, 4))
-        self._make_arrow_btn(xz, "▲\nZ+", "Z", +1).grid(row=1, column=1, padx=3, pady=3)
-        self._make_arrow_btn(xz, "◄\nX-", "X", -1).grid(row=2, column=0, padx=3, pady=3)
-        self._make_arrow_btn(xz, "►\nX+", "X", +1).grid(row=2, column=2, padx=3, pady=3)
-        self._make_arrow_btn(xz, "▼\nZ-", "Z", -1).grid(row=3, column=1, padx=3, pady=3)
+        xz.grid(row=0, column=0, padx=6, pady=6)
+        ttk.Label(xz, text="X / Z", font=("Segoe UI", 9, "bold")).grid(row=0, column=0, columnspan=3, pady=(0, 4))
+        self._make_arrow_btn(xz, "▲\nZ+", "Z", +1).grid(row=1, column=1, padx=2, pady=2)
+        self._make_arrow_btn(xz, "◄\nX-", "X", -1).grid(row=2, column=0, padx=2, pady=2)
+        self._make_arrow_btn(xz, "►\nX+", "X", +1).grid(row=2, column=2, padx=2, pady=2)
+        self._make_arrow_btn(xz, "▼\nZ-", "Z", -1).grid(row=3, column=1, padx=2, pady=2)
 
         # Y (вертикальная, ХРУПКАЯ)
-        y_box = tk.LabelFrame(arrows, text=f"⚠ {VERTICAL_AXIS} (вертикаль / захват)", fg="#c62828", font=("Segoe UI", 9, "bold"))
-        y_box.grid(row=0, column=1, padx=10, pady=8, sticky="ns")
-        self._make_arrow_btn(y_box, f"▲\n{VERTICAL_AXIS}+ (вверх)", VERTICAL_AXIS, +1, bg="#fff8e1").pack(padx=8, pady=4)
-        self._make_arrow_btn(y_box, f"▼\n{VERTICAL_AXIS}- (вниз)", VERTICAL_AXIS, -1, bg="#fff3e0").pack(padx=8, pady=4)
+        y_box = tk.LabelFrame(arrows, text=f"⚠ {VERTICAL_AXIS} (захват)", fg="#c62828", font=("Segoe UI", 9, "bold"))
+        y_box.grid(row=0, column=1, padx=6, pady=6, sticky="ns")
+        self._make_arrow_btn(y_box, f"▲\n{VERTICAL_AXIS}+ (вверх)", VERTICAL_AXIS, +1, bg="#fff8e1").pack(padx=6, pady=4)
+        self._make_arrow_btn(y_box, f"▼\n{VERTICAL_AXIS}- (вниз)", VERTICAL_AXIS, -1, bg="#fff3e0").pack(padx=6, pady=4)
         ttk.Checkbutton(y_box, text="Осторожно Y (≤2 мм, ≤240)", variable=self.var_safe_y).pack(padx=6, pady=4)
 
         # A (поворотный стол)
         a_box = ttk.Frame(arrows)
-        a_box.grid(row=0, column=2, padx=10, pady=8)
-        ttk.Label(a_box, text="A (поворот, град)", font=("Segoe UI", 9, "bold")).pack(pady=(0, 4))
+        a_box.grid(row=0, column=2, padx=6, pady=6)
+        ttk.Label(a_box, text="A (град)", font=("Segoe UI", 9, "bold")).pack(pady=(0, 4))
         self._make_arrow_btn(a_box, "↺\nA-", "A", -1).pack(pady=4)
         self._make_arrow_btn(a_box, "↻\nA+", "A", +1).pack(pady=4)
 

@@ -1,23 +1,35 @@
-# Автосгенерированный шаблон FluidNC для PiBot V4.96 Pro
-# ВНИМАНИЕ: перед подачей питания проверьте перемычки логического уровня
-# (3.3V / 5V) и распиновку I2SO/GPIO на вашей ревизии платы PiBot V4.96 Pro!
-# Для DM542 (общий катод): PUL- и DIR- на GND, PUL+ и DIR+ на сигналы,
-# клеммы ENA+/ENA- оставить пустыми (или проверить полярность disable_pin).
+# Автосгенерированный config.yaml для PiBot FluidNC V4.96 Pro (V49PBV496PRO)
+# Распиновка сверена с реальным $Config/Dump платы (FluidNC v3.9.9) и фото:
+#   концевики: X=gpio.33, Y=gpio.32, Z=gpio.35, A=gpio.34, B=gpio.39, C=gpio.36
+#   probe:     gpio.2:low:pu  (не конфликтует с входом C=gpio.36!)
+#   реле JQC-3FF (помпа M64/M65 P0): user_outputs.digital0_pin = gpio.26
+# Для внешних драйверов DM542 (общий катод):
+#   - зелёные 4-контактные клеммники слева (перемычки в панельках слотов стоят!)
+#   - PUL- и DIR- на GND, PUL+ на STP, DIR+ на DIR, ENA+/ENA- оставить пустыми
+#   - жёлтые перемычки Driver Logic Signal Level проверить на 5V
+# На плату НЕ загружать автоматически — заливать вручную через WebUI (192.168.0.1).
 
-board: "PiBot V4.96 Pro"
-name: "PiBot-V4.96-Pro-CV-CNC"
+board: V49PBV496PRO
+name: PiBot-V4.96-Pro-CV-CNC
 
 stepping:
-  engine: I2S_STATIC
-  idle_ms: 255
+  engine: I2S_STREAM
+  idle_ms: 254
   pulse_us: 10
   dir_delay_us: 5
   disable_delay_us: 0
+  segments: 12
 
 i2so:
   bck_pin: gpio.22
   data_pin: gpio.21
   ws_pin: gpio.17
+  min_pulse_us: 2
+
+i2c0:
+  sda_pin: gpio.27
+  scl_pin: gpio.25
+  frequency: 100000
 
 spi:
   miso_pin: gpio.19
@@ -26,9 +38,16 @@ spi:
 
 sdcard:
   cs_pin: gpio.5
+  card_detect_pin: NO_PIN
+  frequency_hz: 8000000
+
+kinematics:
+  Cartesian:
 
 axes:
   shared_stepper_disable_pin: NO_PIN
+  shared_stepper_reset_pin: NO_PIN
+  homing_runs: 2
 
   x:
     steps_per_mm: 320.0000
@@ -101,7 +120,7 @@ axes:
       seek_scaler: 1.100
       feed_scaler: 1.100
     motor0:
-      limit_neg_pin: gpio.34:low
+      limit_neg_pin: gpio.35:low
       limit_pos_pin: NO_PIN
       limit_all_pin: NO_PIN
       hard_limits: false
@@ -128,7 +147,7 @@ axes:
       seek_scaler: 1.100
       feed_scaler: 1.100
     motor0:
-      limit_neg_pin: gpio.35:low
+      limit_neg_pin: gpio.34:low
       limit_pos_pin: NO_PIN
       limit_all_pin: NO_PIN
       hard_limits: false
@@ -139,13 +158,25 @@ axes:
         disable_pin: I2SO.15
 
 probe:
-  pin: gpio.36:low
+  pin: gpio.2:low:pu
+  toolsetter_pin: NO_PIN
   check_mode_start: true
   hard_stop: false
+  probe_hard_limit: false
 
 user_outputs:
-  digital0_pin: gpio.26
-  digital1_pin: gpio.12
+  digital0_pin: gpio.26  # бортовое реле JQC-3FF: помпа/клапан (M64/M65 P0 или M62/M63 P0)
+  digital1_pin: NO_PIN
+
+oled:
+  report_interval_ms: 500
+  i2c_num: 0
+  i2c_address: 60
+  width: 128
+  height: 64
+  flip: true
+  mirror: false
+  radio_delay_ms: 1000
 
 control:
   safety_door_pin: NO_PIN

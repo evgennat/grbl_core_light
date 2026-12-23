@@ -1,7 +1,7 @@
-"""Генератор config.yaml для FluidNC на плате PiBot V4.96 Pro.
+"""Генератор config.yaml для FluidNC на реальной плате PiBot V4.96 Pro (V49PBV496PRO).
 
-Берёт все числа из machine_config.py / живых осей GrblCore, чтобы
-конфигурация Python-ядра и прошивки ESP32 не расходились.
+Берёт все числа из machine_config.py / живых осей GrblCore и распиновку из
+profile.py (сверена с реальным $Config/Dump платы V49PBV496PRO, FluidNC v3.9.9).
 Без внешних зависимостей (PyYAML не требуется).
 """
 
@@ -22,7 +22,7 @@ def generate_fluidnc_yaml(
     axes: dict[str, Axis],
     *,
     name: str = "PiBot-V4.96-Pro-CV-CNC",
-    board: str = "PiBot V4.96 Pro",
+    board: str = "V49PBV496PRO",
     pulse_us: int = 10,
     soft_limits: bool = False,
     hard_limits: bool = False,
@@ -30,36 +30,49 @@ def generate_fluidnc_yaml(
     wiring: str = "common_cathode",
     default_travel: float = 200.0,
 ) -> str:
-    """Собрать валидный config.yaml для FluidNC 3.x на PiBot V4.96 Pro."""
+    """Собрать валидный config.yaml для FluidNC 3.9 на плате V49PBV496PRO."""
     i2so = PIBOT_V496_PRO_BUS["i2so"]
+    i2c0 = PIBOT_V496_PRO_BUS["i2c0"]
     spi = PIBOT_V496_PRO_BUS["spi"]
     sd = PIBOT_V496_PRO_BUS["sdcard"]
     probe_pin = PIBOT_V496_PRO_BUS["probe_pin"]
-    dout = PIBOT_V496_PRO_BUS["digital_outputs"]
+    relay_pin = PIBOT_V496_PRO_BUS["relay_pin"]
     min_pulse = max(2, int(pulse_us))
     disable_suffix = "" if wiring == "common_cathode" else ":low"
 
     lines = [
-        f"# Автосгенерированный шаблон FluidNC для {board}",
-        "# ВНИМАНИЕ: перед подачей питания проверьте перемычки логического уровня",
-        "# (3.3V / 5V) и распиновку I2SO/GPIO на вашей ревизии платы PiBot V4.96 Pro!",
-        "# Для DM542 (общий катод): PUL- и DIR- на GND, PUL+ и DIR+ на сигналы,",
-        "# клеммы ENA+/ENA- оставить пустыми (или проверить полярность disable_pin).",
+        "# Автосгенерированный config.yaml для PiBot FluidNC V4.96 Pro (V49PBV496PRO)",
+        "# Распиновка сверена с реальным $Config/Dump платы (FluidNC v3.9.9) и фото:",
+        "#   концевики: X=gpio.33, Y=gpio.32, Z=gpio.35, A=gpio.34, B=gpio.39, C=gpio.36",
+        "#   probe:     gpio.2:low:pu  (не конфликтует с входом C=gpio.36!)",
+        "#   реле JQC-3FF (помпа M64/M65 P0): user_outputs.digital0_pin = gpio.26",
+        "# Для внешних драйверов DM542 (общий катод):",
+        "#   - зелёные 4-контактные клеммники слева (перемычки в панельках слотов стоят!)",
+        "#   - PUL- и DIR- на GND, PUL+ на STP, DIR+ на DIR, ENA+/ENA- оставить пустыми",
+        "#   - жёлтые перемычки Driver Logic Signal Level проверить на 5V",
+        "# На плату НЕ загружать автоматически — заливать вручную через WebUI (192.168.0.1).",
         "",
-        f'board: "{board}"',
-        f'name: "{name}"',
+        f"board: {board}",
+        f"name: {name}",
         "",
         "stepping:",
-        "  engine: I2S_STATIC",
-        "  idle_ms: 255",
+        "  engine: I2S_STREAM",
+        "  idle_ms: 254",
         f"  pulse_us: {min_pulse}",
         "  dir_delay_us: 5",
         "  disable_delay_us: 0",
+        "  segments: 12",
         "",
         "i2so:",
         f"  bck_pin: {i2so['bck_pin']}",
         f"  data_pin: {i2so['data_pin']}",
         f"  ws_pin: {i2so['ws_pin']}",
+        f"  min_pulse_us: {i2so['min_pulse_us']}",
+        "",
+        "i2c0:",
+        f"  sda_pin: {i2c0['sda_pin']}",
+        f"  scl_pin: {i2c0['scl_pin']}",
+        f"  frequency: {i2c0['frequency']}",
         "",
         "spi:",
         f"  miso_pin: {spi['miso_pin']}",
@@ -68,9 +81,16 @@ def generate_fluidnc_yaml(
         "",
         "sdcard:",
         f"  cs_pin: {sd['cs_pin']}",
+        f"  card_detect_pin: NO_PIN",
+        f"  frequency_hz: {sd['frequency_hz']}",
+        "",
+        "kinematics:",
+        "  Cartesian:",
         "",
         "axes:",
         "  shared_stepper_disable_pin: NO_PIN",
+        "  shared_stepper_reset_pin: NO_PIN",
+        "  homing_runs: 2",
     ]
 
     for axis_name, axis in axes.items():
@@ -124,13 +144,25 @@ def generate_fluidnc_yaml(
         [
             "",
             "probe:",
-            f"  pin: {probe_pin}:low",
+            f"  pin: {probe_pin}",
+            "  toolsetter_pin: NO_PIN",
             "  check_mode_start: true",
             "  hard_stop: false",
+            "  probe_hard_limit: false",
             "",
             "user_outputs:",
-            f"  digital0_pin: {dout[0]}",
-            f"  digital1_pin: {dout[1]}",
+            f"  digital0_pin: {relay_pin}  # бортовое реле JQC-3FF: помпа/клапан (M64/M65 P0 или M62/M63 P0)",
+            "  digital1_pin: NO_PIN",
+            "",
+            "oled:",
+            "  report_interval_ms: 500",
+            "  i2c_num: 0",
+            "  i2c_address: 60",
+            "  width: 128",
+            "  height: 64",
+            "  flip: true",
+            "  mirror: false",
+            "  radio_delay_ms: 1000",
             "",
             "control:",
             "  safety_door_pin: NO_PIN",

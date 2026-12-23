@@ -728,6 +728,10 @@ class GrblCore:
         if self.pump_mode == "coolant":
             self.command("M8" if on else "M9")
             return
+        if self.pump_mode == "relay":
+            # Заводской config.yaml на V49PBV496PRO держит gpio.26 (реле JQC-3FF) как Relay T0
+            self.command("M3 S1" if on else "M5")
+            return
         if self.pump_mode == "digital_sync":
             self.command(f"M62 P{self.pump_index}" if on else f"M63 P{self.pump_index}")
             return

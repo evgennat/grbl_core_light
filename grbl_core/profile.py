@@ -53,25 +53,34 @@ DM542_SUPPLY_V = (20, 45)  # рабочий совет; абсолютный п�
 
 AXIS_ORDER = ("X", "Y", "Z", "A", "B", "C")
 
-# PiBot FluidNC ESP32 GRBL CNC V4.96 Pro (семейство 6x FluidNC с шиной I2SO).
-# ВАЖНО: перед включением питания проверьте перемычки логического уровня (3.3V / 5V)
-# и маркировку клемм на вашей ревизии платы PiBot V4.96 Pro!
+# PiBot FluidNC GRBLHAL V4.96 Pro (реальный $Config/Dump с платы V49PBV496PRO, FluidNC v3.9.9).
+# Концевики проверены по светодиодам платы (io33/io32/io35/io34/io39/io36) и $Config/Dump.
+# ВНИМАНИЕ: для внешних DM542 (общий катод) оставьте перемычки слотов (внутри чёрных панелек),
+# уберите SPI/MS-перемычки StepStick и проверьте жёлтые перемычки "Driver Logic Signal Level" (5V).
 PIBOT_V496_PRO_BUS = {
-    "i2so": {"bck_pin": "gpio.22", "data_pin": "gpio.21", "ws_pin": "gpio.17"},
+    "board_id": "V49PBV496PRO",
+    "i2so": {"bck_pin": "gpio.22", "data_pin": "gpio.21", "ws_pin": "gpio.17", "min_pulse_us": 2},
+    "i2c0": {"sda_pin": "gpio.27", "scl_pin": "gpio.25", "frequency": 100000},
     "spi": {"miso_pin": "gpio.19", "mosi_pin": "gpio.23", "sck_pin": "gpio.18"},
-    "sdcard": {"cs_pin": "gpio.5"},
-    "i2c": {"sda_pin": "gpio.27", "scl_pin": "gpio.25"},
-    "probe_pin": "gpio.36",
+    "sdcard": {"cs_pin": "gpio.5", "frequency_hz": 8000000},
+    "uart1": {"txd_pin": "gpio.15", "rxd_pin": "gpio.16", "rts_pin": "gpio.14", "baud": 9600},
+    "probe_pin": "gpio.2:low:pu",
+    "relay_pin": "gpio.26",   # бортовое реле JQC-3FF (в заводском YAML — инструмент T0 Relay)
+    "pwm_pin": "gpio.4",      # в заводском YAML — инструмент T1 PWM
+    "laser_pin": "gpio.12",   # в заводском YAML — инструмент T2 Laser
+    "analog_10v_pin": "gpio.13",  # в заводском YAML — инструмент T3 10V
     "digital_outputs": {0: "gpio.26", 1: "gpio.12"},
 }
 
 PIBOT_V496_PRO_PINS = {
-    "X": {"step": "I2SO.2", "dir": "I2SO.1", "enable": "I2SO.0", "limit_neg": "gpio.33", "limit_pos": "NO_PIN"},
-    "Y": {"step": "I2SO.5", "dir": "I2SO.4", "enable": "I2SO.7", "limit_neg": "NO_PIN", "limit_pos": "gpio.32"},
-    "Z": {"step": "I2SO.10", "dir": "I2SO.9", "enable": "I2SO.8", "limit_neg": "gpio.34", "limit_pos": "NO_PIN"},
-    "A": {"step": "I2SO.13", "dir": "I2SO.12", "enable": "I2SO.15", "limit_neg": "gpio.35", "limit_pos": "NO_PIN"},
-    "B": {"step": "I2SO.18", "dir": "I2SO.17", "enable": "I2SO.16", "limit_neg": "gpio.39", "limit_pos": "NO_PIN"},
-    "C": {"step": "I2SO.21", "dir": "I2SO.20", "enable": "I2SO.23", "limit_neg": "NO_PIN", "limit_pos": "NO_PIN"},
+    "X": {"step": "I2SO.2", "dir": "I2SO.1", "enable": "I2SO.0", "ms3": "I2SO.3", "limit_neg": "gpio.33", "limit_pos": "NO_PIN"},
+    # В заводском YAML у Y указано limit_neg_pin: gpio.32:low при positive_direction: true.
+    # Для безопасного подъёма вверх (Y+) верхний концевик подключаем как limit_pos_pin: gpio.32:low.
+    "Y": {"step": "I2SO.5", "dir": "I2SO.4", "enable": "I2SO.7", "ms3": "I2SO.6", "limit_neg": "NO_PIN", "limit_pos": "gpio.32"},
+    "Z": {"step": "I2SO.10", "dir": "I2SO.9", "enable": "I2SO.8", "ms3": "I2SO.11", "limit_neg": "gpio.35", "limit_pos": "NO_PIN"},
+    "A": {"step": "I2SO.13", "dir": "I2SO.12", "enable": "I2SO.15", "ms3": "I2SO.14", "limit_neg": "gpio.34", "limit_pos": "NO_PIN"},
+    "B": {"step": "I2SO.18", "dir": "I2SO.17", "enable": "I2SO.16", "ms3": "I2SO.19", "limit_neg": "gpio.39", "limit_pos": "NO_PIN"},
+    "C": {"step": "I2SO.21", "dir": "I2SO.20", "enable": "I2SO.23", "ms3": "I2SO.22", "limit_neg": "gpio.36", "limit_pos": "NO_PIN"},
 }
 
 # Legacy: grbl-Mega-5X, cpu_map RAMPS (сохранено для обратной совместимости с веткой fork).

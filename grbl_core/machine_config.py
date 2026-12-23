@@ -30,8 +30,8 @@ import os
 #             "grbl"    (legacy Arduino Mega + grbl-Mega-5X).
 
 CONTROLLER = "fluidnc"         # CNC_CONTROLLER
-BOARD = "PiBot V4.96 Pro"      # CNC_BOARD
-PORT = "/dev/ttyUSB0"          # CNC_PORT (ESP32 обычно ttyUSB0; Mega — ttyACM0; Win — COMx)
+BOARD = "V49PBV496PRO"         # CNC_BOARD (считано с платы по $Config/Dump: PiBot V4.96 Pro)
+PORT = "/dev/ttyUSB0"          # CNC_PORT (Pi: /dev/ttyUSB0; Windows тест: COM7; Mega: /dev/ttyACM0)
 BAUD = 115200                  # CNC_BAUD
 POLL_INTERVAL = 0.08           # CNC_POLL_S, секунды между запросами `?` (~12 Гц)
 RESET_SETTLE_S = 1.5           # CNC_RESET_SETTLE_S, пауза после открытия порта (ESP32 быстрее Mega)
@@ -204,8 +204,9 @@ _AXIS_ENV = {
 }
 
 # --- помпа --------------------------------------------------------------
-# digital      — немедленный выход M64/M65 Pn (user_outputs.digitalN_pin в FluidNC).
+# digital      — немедленный выход M64/M65 Pn (user_outputs.digital0_pin = gpio.26, реле JQC-3FF).
 # digital_sync — синхронизированный выход M62/M63 Pn (предпочтителен в FluidNC).
+# relay        — если на плате оставлен заводской config.yaml (gpio.26 в секции Relay T0: M3 S1 / M5).
 # coolant      — команды M8/M9.
 # axis         — помпа как шаговый драйвер, буква оси в PUMP_AXIS.
 

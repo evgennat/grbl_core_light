@@ -37,10 +37,15 @@ class FluidNcProtocolTest(unittest.TestCase):
             cnc = GrblCore(simulate=True, controller="fluidnc")
             text = cnc.export_fluidnc_yaml(out)
             self.assertTrue(out.exists())
-            self.assertIn('board: "PiBot V4.96 Pro"', text)
+            self.assertIn("board: V49PBV496PRO", text)
+            self.assertIn("engine: I2S_STREAM", text)
             self.assertIn("bck_pin: gpio.22", text)
             self.assertIn("steps_per_mm: 320.0000", text)
-            self.assertIn("cycle: 1", text)  # Y паркуется первой
+            self.assertIn("limit_neg_pin: gpio.35:low", text)  # Z на реальной плате = gpio.35
+            self.assertIn("limit_neg_pin: gpio.34:low", text)  # A на реальной плате = gpio.34
+            self.assertIn("pin: gpio.2:low:pu", text)          # probe на реальной плате = gpio.2
+            self.assertIn("digital0_pin: gpio.26", text)       # бортовое реле JQC-3FF
+            self.assertIn("cycle: 1", text)                    # Y паркуется первой
             self.assertIn("хрупкая ось", text.lower())
             self.assertIn("step_pin: I2SO.2", text)
 
@@ -165,6 +170,13 @@ class LimitsAndPositionTest(unittest.TestCase):
         self.cnc.set_pump(False)
         self.assertTrue(any(line.startswith("M62 P0") for line in self.cnc.sim.lines))
         self.assertTrue(any(line.startswith("M63 P0") for line in self.cnc.sim.lines))
+
+    def test_relay_pump_mode(self):
+        self.cnc.pump_mode = "relay"
+        self.cnc.set_pump(True)
+        self.cnc.set_pump(False)
+        self.assertTrue(any(line.startswith("M3 S1") for line in self.cnc.sim.lines))
+        self.assertTrue(any(line.startswith("M5") for line in self.cnc.sim.lines))
 
 
 if __name__ == "__main__":

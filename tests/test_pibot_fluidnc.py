@@ -178,6 +178,12 @@ class LimitsAndPositionTest(unittest.TestCase):
         self.assertTrue(any(line.startswith("M3 S1") for line in self.cnc.sim.lines))
         self.assertTrue(any(line.startswith("M5") for line in self.cnc.sim.lines))
 
+    def test_jog_loop_does_not_cancel_selftest_moves(self):
+        before_cancels = self.cnc.sim.cancels
+        report = self.cnc.run_selftest(axes=["X"], include_fragile=False, pause_s=0.05)
+        self.assertTrue(report.overall_ok, report.format_text())
+        self.assertEqual(self.cnc.sim.cancels, before_cancels, "jog_loop не должен отменять одиночные $J= от selftest")
+
 
 if __name__ == "__main__":
     unittest.main()

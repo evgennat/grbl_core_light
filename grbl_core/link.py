@@ -601,7 +601,8 @@ class GrblLink:
             detected = detect_firmware_kind(line)
             if detected != "unknown":
                 self.firmware_kind = detected
-                self.firmware_info = line
+                if not self.firmware_info or line.startswith("[VER:") or line.startswith("Grbl"):
+                    self.firmware_info = line
         with self._capture_lock:
             if self._capture_lines is not None:
                 self._capture_lines.append(line)

@@ -1029,8 +1029,11 @@ class GrblCore:
                     else:
                         continue
 
+                # 2. Все оси отпущены — отменяем только свой непрерывный ход (latched),
+                #    чтобы не обрывать одиночные $J= от jog_step(), selftest и discover_limits!
+                #    Явный stop() / release_all() по-прежнему шлёт 0x85 безусловно.
                 if not held:
-                    if latched or state == "Jog":
+                    if latched:
                         link.jog_cancel()
                         link.status_query()
                         cancel_in_progress = True

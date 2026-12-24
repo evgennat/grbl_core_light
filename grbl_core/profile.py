@@ -73,12 +73,14 @@ PIBOT_V496_PRO_BUS = {
 }
 
 PIBOT_V496_PRO_PINS = {
+    # Текущие концевики TL-W5MC1 (по 1 шт на ось):
+    # - X: концевик в ОТРИЦАТЕЛЬНОМ направлении (limit_neg: gpio.33)
+    # - Z: концевик в ПОЛОЖИТЕЛЬНОМ направлении (limit_pos: gpio.32)
+    # - Y: концевика ПОКА НЕТ (разъём gpio.35 зарезервирован под верхний датчик)
+    # - A: концевика пока нет (разъём gpio.34 зарезервирован)
     "X": {"step": "I2SO.2", "dir": "I2SO.1", "enable": "I2SO.0", "ms3": "I2SO.3", "limit_neg": "gpio.33", "limit_pos": "NO_PIN"},
-    # Физически на станке оси Y и Z поменяны местами:
-    # - вертикальная хрупкая ось Y (вакуумный захват) сидит на Motor 3 (4-й зелёный клеммник, I2SO.10/9/8, gpio.35)
-    # - продольная ось Z (стол) сидит на Motor 2 (3-й зелёный клеммник, I2SO.5/4/7, gpio.32)
-    "Y": {"step": "I2SO.10", "dir": "I2SO.9", "enable": "I2SO.8", "ms3": "I2SO.11", "limit_neg": "NO_PIN", "limit_pos": "gpio.35"},
-    "Z": {"step": "I2SO.5", "dir": "I2SO.4", "enable": "I2SO.7", "ms3": "I2SO.6", "limit_neg": "gpio.32", "limit_pos": "NO_PIN"},
+    "Y": {"step": "I2SO.10", "dir": "I2SO.9", "enable": "I2SO.8", "ms3": "I2SO.11", "limit_neg": "NO_PIN", "limit_pos": "NO_PIN"},
+    "Z": {"step": "I2SO.5", "dir": "I2SO.4", "enable": "I2SO.7", "ms3": "I2SO.6", "limit_neg": "NO_PIN", "limit_pos": "gpio.32"},
     "A": {"step": "I2SO.13", "dir": "I2SO.12", "enable": "I2SO.15", "ms3": "I2SO.14", "limit_neg": "gpio.34", "limit_pos": "NO_PIN"},
     "B": {"step": "I2SO.18", "dir": "I2SO.17", "enable": "I2SO.16", "ms3": "I2SO.19", "limit_neg": "gpio.39", "limit_pos": "NO_PIN"},
     "C": {"step": "I2SO.21", "dir": "I2SO.20", "enable": "I2SO.23", "ms3": "I2SO.22", "limit_neg": "gpio.36", "limit_pos": "NO_PIN"},

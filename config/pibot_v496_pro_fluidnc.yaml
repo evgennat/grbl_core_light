@@ -56,7 +56,7 @@ axes:
     max_travel_mm: 200.000
     soft_limits: false
     homing:
-      cycle: 2
+      cycle: 1
       allow_single_axis: true
       positive_direction: false
       mpos_mm: 0.000
@@ -70,7 +70,7 @@ axes:
       limit_pos_pin: NO_PIN
       limit_all_pin: NO_PIN
       hard_limits: false
-      pulloff_mm: 2.000
+      pulloff_mm: 8.000
       standard_stepper:
         step_pin: I2SO.2
         direction_pin: I2SO.1
@@ -83,7 +83,7 @@ axes:
     max_travel_mm: 200.000
     soft_limits: false
     homing:
-      cycle: 1
+      cycle: 0
       allow_single_axis: true
       positive_direction: true
       mpos_mm: 0.000
@@ -94,10 +94,10 @@ axes:
       feed_scaler: 1.100
     motor0:
       limit_neg_pin: NO_PIN
-      limit_pos_pin: gpio.35:low
+      limit_pos_pin: NO_PIN
       limit_all_pin: NO_PIN
       hard_limits: false
-      pulloff_mm: 2.000
+      pulloff_mm: 8.000
       standard_stepper:
         step_pin: I2SO.10
         direction_pin: I2SO.9
@@ -112,7 +112,7 @@ axes:
     homing:
       cycle: 2
       allow_single_axis: true
-      positive_direction: false
+      positive_direction: true
       mpos_mm: 0.000
       feed_mm_per_min: 150.0
       seek_mm_per_min: 800.0
@@ -120,11 +120,11 @@ axes:
       seek_scaler: 1.100
       feed_scaler: 1.100
     motor0:
-      limit_neg_pin: gpio.32:low
-      limit_pos_pin: NO_PIN
+      limit_neg_pin: NO_PIN
+      limit_pos_pin: gpio.32:low
       limit_all_pin: NO_PIN
       hard_limits: false
-      pulloff_mm: 2.000
+      pulloff_mm: 8.000
       standard_stepper:
         step_pin: I2SO.5
         direction_pin: I2SO.4

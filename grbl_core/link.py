@@ -136,7 +136,7 @@ class SimSerial:
         self.limits: dict[str, tuple[float, float]] = {}
         # Виртуальные контакты probe (для проверки G38.2 / G38.3)
         self.probe_limits: dict[str, tuple[float, float]] = {}
-        self.homing_dirs: dict[str, int] = {name: (+1 if name == "Y" else -1) for name in self.axes}
+        self.homing_dirs: dict[str, int] = {name: (+1 if name in ("Y", "Z") else -1) for name in self.axes}
         self.forced_pins = ""
         self.settings = {
             0: 10,

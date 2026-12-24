@@ -113,11 +113,14 @@ def _seek_bound_by_switches(
     traveled = 0.0
     sign = 1.0 if direction > 0 else -1.0
 
-    # Если уже стоим на концевике — сначала немного отойдём
+    # Если уже стоим на концевике — отходим до отпускания (или pulloff)
     if axis_name in start_status.pins:
         try:
             cnc.command(f"$J=G91 {axis_name}{-sign * pulloff:.4f} F{feed:.1f}", timeout=5.0)
-            cnc.wait_idle(timeout=10.0)
+            st_after = cnc.wait_idle(timeout=10.0)
+            if axis_name in st_after.pins:
+                # Тот же самый единственный концевик ещё активен — нельзя путать его с противоположным краем!
+                return None, False, f"пин {axis_name} всё ещё активен после отхода (увеличьте pulloff или проверьте второй концевик)"
         except Exception:
             pass
 

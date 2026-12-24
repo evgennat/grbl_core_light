@@ -99,11 +99,11 @@ AXES = {
         "safe_margin": 1.0,          # CNC_X_SAFE_MARGIN
         "test_distance": 5.0,        # CNC_X_TEST_DIST
         "test_feed": 600.0,          # CNC_X_TEST_FEED
-        "homing_dir": -1,            # CNC_X_HOMING_DIR
-        "homing_cycle": 2,           # CNC_X_HOMING_CYCLE
+        "homing_dir": -1,            # CNC_X_HOMING_DIR (концевик TL-W5MC1 в минус)
+        "homing_cycle": 1,           # CNC_X_HOMING_CYCLE (1-м, т.к. на Y пока нет датчика)
         "homing_seek_feed": 1000.0,  # CNC_X_HOMING_SEEK
         "homing_feed": 200.0,        # CNC_X_HOMING_FEED
-        "pulloff_mm": 2.0,           # CNC_X_PULLOFF
+        "pulloff_mm": 8.0,           # CNC_X_PULLOFF (запас отпускания для TL-W5MC1 5мм)
     },
     "Y": {
         "kind": "linear",            # ВЕРТИКАЛЬНАЯ ОСЬ С ХРУПКИМ ВАКУУМНЫМ ЗАХВАТОМ!
@@ -124,10 +124,10 @@ AXES = {
         "test_distance": 2.0,        # CNC_Y_TEST_DIST (маленький осторожный ход)
         "test_feed": 180.0,          # CNC_Y_TEST_FEED (медленная безопасная подача)
         "homing_dir": +1,            # CNC_Y_HOMING_DIR (+1 = вверх от стола/оснастки)
-        "homing_cycle": 1,           # CNC_Y_HOMING_CYCLE (вертикальная ось паркуется первой!)
+        "homing_cycle": 0,           # CNC_Y_HOMING_CYCLE (0 = ВЫКЛ, пока на Y нет концевика!)
         "homing_seek_feed": 300.0,   # CNC_Y_HOMING_SEEK (осторожно)
         "homing_feed": 80.0,         # CNC_Y_HOMING_FEED (очень осторожно)
-        "pulloff_mm": 2.0,           # CNC_Y_PULLOFF
+        "pulloff_mm": 8.0,           # CNC_Y_PULLOFF (запас отпускания для TL-W5MC1 5мм)
     },
     "Z": {
         "kind": "linear",
@@ -147,11 +147,11 @@ AXES = {
         "safe_margin": 1.0,          # CNC_Z_SAFE_MARGIN
         "test_distance": 3.0,        # CNC_Z_TEST_DIST
         "test_feed": 300.0,          # CNC_Z_TEST_FEED
-        "homing_dir": -1,            # CNC_Z_HOMING_DIR
+        "homing_dir": +1,            # CNC_Z_HOMING_DIR (концевик TL-W5MC1 в плюс!)
         "homing_cycle": 2,           # CNC_Z_HOMING_CYCLE
         "homing_seek_feed": 800.0,   # CNC_Z_HOMING_SEEK
         "homing_feed": 150.0,        # CNC_Z_HOMING_FEED
-        "pulloff_mm": 2.0,           # CNC_Z_PULLOFF
+        "pulloff_mm": 8.0,           # CNC_Z_PULLOFF (запас отпускания для TL-W5MC1 5мм)
     },
     "A": {
         "kind": "rotary",            # поворотный стол, градусы
